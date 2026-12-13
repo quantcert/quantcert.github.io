@@ -8,7 +8,7 @@ Copyright (C) 2024 Axel Muller and Alain Giorgetti.
 
 Université de Franche-Comté, CNRS, institut FEMTO-ST, F-25000 Besançon, France
 
-Contact: axel.muller AT femto-st.fr
+Contact: axel.muller AT inria.fr
 
 Copyright
 =========
