@@ -242,15 +242,16 @@ void write_line(FILE *f,bv* geometry,bool negative,int points_per_geometry){
 
 int max_line_per_point(quantum_assignment* qa){
 
-    int cpt[BV_LIMIT_CUSTOM(qa->n_qubits)];
-    int max = 0;
+    //int cpt[BV_LIMIT_CUSTOM(qa->n_qubits)];
+    int16_t* cpt = calloc(BV_LIMIT_CUSTOM(qa->n_qubits),sizeof(int16_t));
+    int16_t max = 0;
     for (size_t i = 0; i < BV_LIMIT_CUSTOM(qa->n_qubits); i++)cpt[i] = 0;
     
     for (size_t i = 0; i < qa->cpt_geometries; i++){
         for (size_t j = 0; j < qa->points_per_geometry; j++){
             bv bv1 = qa->geometries[qa->geometry_indices[i]][j];
             if(bv1 == I)break;
-            int* test = &(cpt[bv1]);
+            int16_t* test = &(cpt[bv1]);
             (*test)++;
             if(*test > max){
                 max = *test;
@@ -258,6 +259,7 @@ int max_line_per_point(quantum_assignment* qa){
             }
         }
     }
+    free(cpt);
     return max;
 }
 
@@ -309,7 +311,8 @@ int geometry_contextuality_degree_max_invalid_heuristics(quantum_assignment* qa,
     if(print_solution)print("\n.");
     
 
-    bool min_sol[BV_LIMIT_CUSTOM(qa->n_qubits)];
+    //bool min_sol[BV_LIMIT_CUSTOM(qa->n_qubits)];
+    bool* min_sol = calloc(BV_LIMIT_CUSTOM(qa->n_qubits),sizeof(bool));
     for (size_t i = 0; i < BV_LIMIT_CUSTOM(qa->n_qubits); i++)min_sol[i] = false;
 
     
@@ -335,8 +338,11 @@ int geometry_contextuality_degree_max_invalid_heuristics(quantum_assignment* qa,
 
     #pragma omp parallel num_threads(HEURISTIC_NUM_THREADS)
     {
-        int n_invalid[BV_LIMIT_CUSTOM(qa->n_qubits)];
-        bool bool_sol[BV_LIMIT_CUSTOM(qa->n_qubits)];
+        //int n_invalid[BV_LIMIT_CUSTOM(qa->n_qubits)];
+        //bool bool_sol[BV_LIMIT_CUSTOM(qa->n_qubits)];
+        int16_t* n_invalid = calloc(BV_LIMIT_CUSTOM(qa->n_qubits),sizeof(int16_t));
+        bool* bool_sol = calloc(BV_LIMIT_CUSTOM(qa->n_qubits),sizeof(bool));
+
         
 
         for (size_t j = 0; j < BV_LIMIT_CUSTOM(qa->n_qubits); j++){
@@ -461,7 +467,7 @@ int geometry_contextuality_degree_max_invalid_heuristics(quantum_assignment* qa,
                     for (size_t k = 0; k < qa->points_per_geometry; k++) /*We update the number of invalid contexts for each observable*/
                     {
                         if ((line[k] == I))break;
-                        int *inv = &(n_invalid[line[k]]);
+                        int16_t *inv = &(n_invalid[line[k]]);
                         *inv += adder;
                         
                         if (*inv > current_max)current_max = *inv;
@@ -472,12 +478,15 @@ int geometry_contextuality_degree_max_invalid_heuristics(quantum_assignment* qa,
             }
         }
         if (print_solution)print(".");
+
+        free(n_invalid);
+        free(bool_sol);
     }
     if(is_done)is_done = false;
     free_matrix(line_per_obs);
     /*if wanted, the solution is copied to the given array*/
     if(ret_sol != NULL)for(size_t i = 0; i < (size_t)BV_LIMIT_CUSTOM(qa->n_qubits); i++)ret_sol[i] = min_sol[i];
-
+    free(min_sol);
     if (print_solution)print("\nHamming distance found: %d\nepsilon (if minimal): %.3f\n", global_min, 2.0f * (float)global_min / (float)qa->cpt_geometries);
 
     return global_min;

@@ -69,6 +69,16 @@ int geometry_contextuality_degree_and_print(quantum_assignment* qa,bool contextu
     if(bool_sol == NULL)bool_sol = calloc(BV_LIMIT_CUSTOM(qa->n_qubits),sizeof(bool));
     int deg = geometry_contextuality_degree(qa, contextuality_only, print_solution, optimistic, bool_sol);
 
+    if(SET_EXPORT){
+        if(export_type == EXPORT_ALL){
+            quantum_assignment_to_CSV(*qa, stdout);
+        }else{
+            quantum_assignment exported = quantum_assignment_from_invalid_contexts(*qa, bool_sol, export_type == EXPORT_VALID);
+            quantum_assignment_to_CSV(exported, stdout);
+            free_quantum_assignment(&exported);
+        }
+    }
+
     check_contextuality_solution(qa, bool_sol, /* print_solution ? stderr :  */ NULL);
 
     int continued = false;
@@ -92,7 +102,7 @@ int geometry_contextuality_degree_and_print(quantum_assignment* qa,bool contextu
         
     }
 
-    if (print_solution)
+    if (print_solution && qa->n_qubits < 8)
     {
         print("\nsolution code: ");
         print_bool(bool_sol, BV_LIMIT_CUSTOM(qa->n_qubits));
@@ -335,7 +345,7 @@ int main(int argc, char **argv)
                         }
                         //hypergram_compute_assignment(&import_hg);//might not work because of assumptions about gram matrices
 
-                        for (size_t i = 1; i <= import_hg.cpt_points; i++)
+                        for (size_t i = 1; i < import_hg.cpt_points; i++)
                         {
                             print(", %ld: ", i);
                             print_BV_custom(import_hg.assignment[i], import_hg.n_qubits);

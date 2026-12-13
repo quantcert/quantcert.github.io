@@ -370,7 +370,7 @@ int check_structure(quantum_assignment* qa, bool *bool_sol, bool to_print, bool 
     /*for each present point degree, we count the number of points with that degree*/
     int *cpt_specific_degrees = calloc(qa->cpt_geometries, sizeof(int));
 
-    for (bv j = 0; j < BV_LIMIT_CUSTOM(qa->n_qubits); j++)
+    for (bv j = 1; j < BV_LIMIT_CUSTOM(qa->n_qubits); j++)
         cpt_specific_degrees[obs_specific_type_degree[j]]++;
 
     if (to_print)

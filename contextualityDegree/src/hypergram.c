@@ -69,7 +69,7 @@ bit_matrix incidence_matrix(hypergram ccs)
 
 bool is_hypergram_valid(hypergram ccs)
 {
-    print("number of points = %ld\nnumber of contexts = %ld\n", ccs.cpt_points, ccs.cpt_geometries);
+    print("number of points = %ld\nnumber of contexts = %ld\n", ccs.commutation_matrix.size-1, ccs.cpt_geometries);
 
     if (!is_gram_matrix_valid(ccs.commutation_matrix)){
         print("error : the gram matrix is not valid\n");
@@ -246,7 +246,7 @@ size_t quantum_assignment_compute_assignment(quantum_assignment qa,bv** res)
     }
     //we will now fill the res array with the observables we have seen (set bits in the bit_vector)
     size_t index = 1;
-    for (bv i = I; i < BV_LIMIT_CUSTOM(qa.n_qubits); i++){
+    for (bv i = I+1; i < BV_LIMIT_CUSTOM(qa.n_qubits); i++){
         if (bit_set_get_bit(bs, i))(*res)[index++] = i;
     }
 
@@ -278,7 +278,7 @@ hypergram quantum_assignment_to_hypergram(quantum_assignment qa) {
     //computing the commutation relations of the commutation matrix from the assignment
     res.commutation_matrix = bit_matrix_create(res.cpt_points,res.cpt_points);
     
-    print("number of points = %ld\n",res.cpt_points);
+    print("number of points = %ld\n",res.cpt_points-1);
     print("matrix size : %ldx%ld\n",res.commutation_matrix.size,res.commutation_matrix.bit_sets[0].size);
 
     for (bv i = 0; i < res.cpt_points; i++){
@@ -435,7 +435,7 @@ void iterate_contexts_rec(hypergram* ccs, size_t ctx_size, size_t point_index, s
 hypergram build_full_CCS_fast(bit_matrix bm)
 {
 
-    size_t capacity = bm.size * 10000; // initial capacity for geometries, can be adjusted
+    size_t capacity = bm.size * 100000; // initial capacity for geometries, can be adjusted
 
     hypergram ccs = {
         .geometries = (size_t **)init_matrix(capacity, bm.size + 1, sizeof(size_t)),
